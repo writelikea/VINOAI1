@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>וינו | סטודיו AI, עריכת וידאו, אנימציה מצוירת ושירים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --bg:#111216;
+  --sidebar:#0a0b0e;
+  --surface:#191b22;
+  --surface2:#222630;
+  --border:#2e3340;
+  --ink:#f3f4f6;
+  --mute:#9ca3af;
+  --accent:#e07a5f;
+  --accent2:#38bdf8;
+  --accent-ink:#111216;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Heebo",system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none !important}
+
+.app{display:flex;height:100vh;width:100vw}
+
+/* Sidebar */
+.sidebar{width:280px;background:var(--sidebar);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sb-head{padding:14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.brand{font-weight:800;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:3px;background:var(--accent)}
+.btn{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:.85rem}
+.btn:hover{border-color:var(--accent)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:800;font-size:.85rem}
+.btn-primary:hover{filter:brightness(1.06)}
+
+.hist{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
+.hist-item{padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-item:hover,.hist-item.active{background:var(--surface);color:var(--ink)}
+
+.sb-foot{padding:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.g-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:.8rem;display:flex;flex-direction:column;gap:4px}
+.g-ok{color:var(--ok);font-weight:700}
+.g-no{color:var(--warn);font-weight:700}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:52px;border-bottom:1px solid var(--border);padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.workspace{flex:1;display:flex;min-height:0;overflow:hidden}
+
+.chat-col{flex:1;display:flex;flex-direction:column;min-width:0}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+.msg-who{font-size:.76rem;color:var(--mute);font-weight:700}
+.msg-txt{line-height:1.65;font-size:.94rem;white-space:pre-wrap}
+.msg.user .msg-txt{background:var(--surface2);border:1px solid var(--border);padding:10px 14px;border-radius:12px;align-self:flex-start;max-width:88%}
+
+.composer{border-top:1px solid var(--border);padding:10px 14px;background:var(--bg)}
+.comp-inner{max-width:720px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.comp-inner textarea{width:100%;background:transparent;border:0;resize:none;outline:none;min-height:38px;max-height:150px;font-size:.94rem}
+.comp-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Studio */
+.studio{width:56%;max-width:860px;border-right:1px solid var(--border);background:#0c0e13;display:flex;flex-direction:column;flex-shrink:0}
+.studio-tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tab{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--mute);cursor:pointer;font-size:.82rem;font-weight:700}
+.tab.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.studio-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:.96rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hint{font-size:.8rem;color:var(--mute);line-height:1.5}
+.inp,.ta,.sel{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.88rem}
+.ta{min-height:78px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:.78rem;display:flex;flex-direction:column;gap:4px}
+.box label{display:flex;justify-content:space-between;color:var(--mute);font-weight:600}
+
+.stage{position:relative;background:#05070b;border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:220px;display:grid;place-items:center}
+.stage video,.stage canvas{width:100%;max-height:270px;display:block}
+.caption-preview-badge{
+  position:absolute;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.72);color:#fff;padding:5px 14px;border-radius:8px;
+  font-weight:700;font-size:.95rem;pointer-events:none;max-width:90%;text-align:center
+}
+.caption-preview-badge.pos-top{top:12px}
+.caption-preview-badge.pos-center{top:50%;transform:translate(-50%,-50%)}
+.caption-preview-badge.pos-bottom{bottom:12px}
+
+.out-box{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px;font-size:.86rem;line-height:1.65;white-space:pre-wrap;max-height:240px;overflow-y:auto}
+
+dialog{margin:auto;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:14px;padding:18px;width:min(94vw,540px)}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+@media (max-width:960px){
+  .studio{position:fixed;inset:0;width:100%;max-width:none;z-index:25}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="brand"><span class="dot"></span><span>וינו • AI Studio</span></div>
+      <button type="button" class="btn" id="newChatBtn">+ שיחה חדשה</button>
+    </div>
+    <div class="hist" id="histList"></div>
+    <div class="sb-foot">
+      <div class="g-box">
+        <div id="gStatus" class="g-no">Google: לא מחובר</div>
+        <div id="gUserDetails" class="hint">התחבר עם Google Client ID אמיתי</div>
+      </div>
+      <button type="button" class="btn" id="openGoogleDlgBtn">התחברות עם Google</button>
+      <button type="button" class="btn" id="gSignOutBtn" hidden>התנתק מ-Google</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <strong>סטודיו וינו — וידאו, אנימציה מצוירת ושירים</strong>
+      <div class="row">
+        <button type="button" class="btn" id="topTabVideo">עריכת סרטון</button>
+        <button type="button" class="btn" id="topTabAnim">אנימציה</button>
+        <button type="button" class="btn" id="topTabSong">שירים</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="chat-col">
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="comp-inner">
+            <textarea id="chatInput" rows="1" placeholder="כתוב הודעה לצ'אט, תיאור לאנימציה, פקודת עריכה או נושא לשיר..."></textarea>
+            <div class="comp-bar">
+              <div class="row">
+                <button type="button" class="btn" id="qVideo">🎬 עריכת וידאו</button>
+                <button type="button" class="btn" id="qAnim">🎨 אנימציה</button>
+                <button type="button" class="btn" id="qSong">🎵 שירים</button>
+              </div>
+              <button type="button" class="btn-primary" id="sendChatBtn">שלח</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="studio">
+        <div class="studio-tabs">
+          <button type="button" class="tab active" data-t="video">עריכת סרטון</button>
+          <button type="button" class="tab" data-t="anim">אנימציה מצוירת</button>
+          <button type="button" class="tab" data-t="song">יצירת שיר</button>
+        </div>
+
+        <div class="studio-body">
+          <!-- 1. VIDEO EDITOR WITH REAL COMMAND EXECUTION & CAPTIONS -->
+          <div class="card" id="panel-video">
+            <h3>
+              <span>🎬 עריכת סרטון לפי פקודות וכתוביות</span>
+              <span class="hint" id="vidStatus">מוכן לטעינת סרטון</span>
+            </h3>
+            <div class="row">
+              <input type="file" id="vidFile" accept="video/*">
+              <button type="button" class="btn" id="vidSampleBtn">טען וידאו לבדיקה</button>
+            </div>
+
+            <div class="stage">
+              <video id="vidPlayer" controls playsinline></video>
+              <div id="vidCaptionOverlay" class="caption-preview-badge pos-bottom" hidden></div>
+              <canvas id="vidRenderCanvas" width="640" height="360" hidden></canvas>
+            </div>
+
+            <label class="hint" for="vidCommandInput">
+              אמור לו מה לעשות (לדוגמה: <code>שים כתוביות "הגענו לרחוב"</code>, <code>מהירות 1.4</code>, <code>זום 1.25</code>, <code>בהירות 125</code>, <code>קונטרסט 140</code>, <code>שחור לבן</code>, <code>הפוך מראה</code>):
+            </label>
+            <div class="row">
+              <input type="text" id="vidCommandInput" class="inp" style="flex:1" placeholder='למשל: שים כתוביות "התחלנו!" למעלה ומהירות 1.3'>
+              <button type="button" class="btn-primary" id="runVidCmdBtn">בצע פקודה</button>
+            </div>
+
+            <div class="row">
+              <input type="text" id="vidCaptionText" class="inp" style="flex:1" placeholder="טקסט כתובית על הסרטון">
+              <select id="vidCaptionPos" class="sel" style="width:auto">
+                <option value="bottom">למטה</option>
+                <option value="top">למעלה</option>
+                <option value="center">במרכז</option>
+              </select>
+            </div>
+
+            <div class="grid2">
+              <div class="box">
+                <label><span>מהירות</span><span id="lblVSpd">1.00x</span></label>
+                <input type="range" id="vSpd" min="0.5" max="2" step="0.05" value="1">
+              </div>
+              <div class="box">
+                <label><span>זום</span><span id="lblVZoom">1.00x</span></label>
+                <input type="range" id="vZoom" min="1" max="1.8" step="0.05" value="1">
+              </div>
+              <div class="box">
+                <label><span>בהירות</span><span id="lblVBrt">100%</span></label>
+                <input type="range" id="vBrt" min="50" max="160" step="5" value="100">
+              </div>
+              <div class="box">
+                <label><span>קונטרסט</span><span id="lblVCtr">100%</span></label>
+                <input type="range" id="vCtr" min="50" max="180" step="5" value="100">
+              </div>
+            </div>
+
+            <div class="row">
+              <button type="button" class="btn" id="vBwBtn">שחור-לבן</button>
+              <button type="button" class="btn" id="vFlipBtn">הפוך מראה</button>
+              <button type="button" class="btn" id="vResetBtn">איפוס</button>
+              <button type="button" class="btn-primary" id="vExportBtn">ייצא והורד סרטון (.webm)</button>
+            </div>
+            <div class="hint" id="vLog"></div>
+          </div>
+
+          <!-- 2. PROMPT-DRIVEN ILLUSTRATED ANIMATION STUDIO -->
+          <div class="card" id="panel-anim" hidden>
+            <h3>
+              <span>🎨 יוצר אנימציה מצוירת לפי מה שתגיד</span>
+              <span class="hint" id="animStatus">מוכן לתיאור שלך</span>
+            </h3>
+            <label class="hint" for="animPrompt">
+              תאר בדיוק מה לצייר ולהנפיש (למשל: "אנשים מצוירים הולכים ברחוב עירוני בשקיעה עם מכוניות, עצים, ציפורים ובועת דיבור 'יאללה הולכים!'"):
+            </label>
+            <textarea id="animPrompt" class="ta">אנשים מצוירים הולכים ברחוב עם בניינים, מכוניות, עצים ושמש</textarea>
+
+            <div class="row">
+              <button type="button" class="btn-primary" id="buildAnimFromPromptBtn">צור אנימציה מהתיאור</button>
+              <button type="button" class="btn" id="animPlayToggleBtn">השהה / המשך</button>
+              <button type="button" class="btn-primary" id="exportAnimBtn">הורד סרטון אנימציה (.webm)</button>
+            </div>
+
+            <div class="stage">
+              <canvas id="animStageCanvas" width="640" height="360"></canvas>
+            </div>
+            <div class="hint" id="animParsedSummary"></div>
+            <div class="hint" id="animExportMsg"></div>
+          </div>
+
+          <!-- 3. FULL SONG & LYRICS CREATOR -->
+          <div class="card" id="panel-song" hidden>
+            <h3>
+              <span>🎵 מחולל שירים — מילים, סטייל וסקיצה</span>
+              <span class="hint" id="songStatus">מוכן ליצירת שיר</span>
+            </h3>
+            <label class="hint" for="songPrompt">כתוב נושא לשיר או מילים משלך (בתים, פזמון, רעיון או סיפור):</label>
+            <textarea id="songPrompt" class="ta" placeholder="למשל: שיר על חברים שהולכים ברחוב בלילה ורודפים אחרי החלום..."></textarea>
+
+            <div class="grid2">
+              <div class="box">
+                <label>סטייל / ז'אנר</label>
+                <select id="songStyle" class="sel">
+                  <option value="פופ מודרני קצבי">פופ מודרני קצבי</option>
+                  <option value="ראפ / היפ הופ עברי">ראפ / היפ הופ עברי</option>
+                  <option value="רוק גיטרות אנרגטי">רוק גיטרות אנרגטי</option>
+                  <option value="אלקטרו / דאנס">אלקטרו / דאנס</option>
+                  <option value="בלדה אקוסטית שקטה">בלדה אקוסטית שקטה</option>
+                </select>
+              </div>
+              <div class="box">
+                <label>קצב ואווירה</label>
+                <select id="songTempoMood" class="sel">
+                  <option value="126 BPM • שמח ואנרגטי">126 BPM • שמח ואנרגטי</option>
+                  <option value="98 BPM • קצבי ומגניב">98 BPM • קצבי ומגניב</option>
+                  <option value="134 BPM • מסיבה ומועדון">134 BPM • מסיבה ומועדון</option>
+                  <option value="76 BPM • רגוע ועמוק">76 BPM • רגוע ועמוק</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <button type="button" class="btn-primary" id="makeSongBtn">צור שיר מלא</button>
+              <button type="button" class="btn" id="startSketchBtn">נגן סקיצה מוזיקלית</button>
+              <button type="button" class="btn" id="stopSketchBtn">עצור סקיצה</button>
+              <button type="button" class="btn" id="downloadSongBtn">הורד מילים (.txt)</button>
+            </div>
+
+            <div class="out-box" id="songBox">כאן יופיעו המילים המלאות של השיר, מבנה הבתים והפזמון והסטייל שבחרת.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<!-- REAL GOOGLE OAUTH MODAL -->
+<dialog id="googleDlg">
+  <div class="dlg-h">
+    <strong>התחברות אמיתית עם חשבון Google</strong>
+    <button type="button" class="btn" id="closeGoogleDlg">✕</button>
+  </div>
+  <p class="hint">
+    כדי להתחבר עם חשבון Google אמיתי (ללא התחברות מזויפת):
+    1) צור OAuth 2.0 Client ID מסוג <strong>Web application</strong> ב-Google Cloud Console.
+    2) הוסף את ה-Origin של האתר (למשל <code>https://writelikea.github.io</code>) ב-Authorized JavaScript origins.
+    3) הזן את ה-Client ID ולחץ על כפתור ההתחברות של Google.
+  </p>
+  <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+    <input type="text" id="gClientIdInp" class="inp" placeholder="xxxxxx-xxxxxx.apps.googleusercontent.com">
+    <button type="button" class="btn" id="saveGClientIdBtn">שמור Client ID וטען כפתור Google</button>
+    <div id="gSignInBtnMount" style="margin-top:6px"></div>
+  </div>
+  <div class="dlg-f">
+    <button type="button" class="btn" id="closeGoogleDlgBtn">סגור</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+
+const APP = {
+  chats: [],
+  activeChatId: null,
+  gClientId: "",
+  gUser: null,
+  vidFlip: false,
+  vidBw: false,
+  animPaused: false,
+  animScene: {
+    mood: "day",
+    walkers: 4,
+    speed: 1.0,
+    hasCars: true,
+    hasTrees: true,
+    hasBirds: true,
+    hasRain: false,
+    hasSnow: false,
+    bubbleText: "",
+    titleBanner: ""
+  },
+  lastSong: ""
+};
+
+try { APP.chats = JSON.parse(localStorage.getItem("vino_v5_chats") || "[]"); } catch(e){}
+try { APP.gClientId = localStorage.getItem("vino_v5_gcid") || ""; } catch(e){}
+try { APP.gUser = JSON.parse(localStorage.getItem("vino_v5_guser") || "null"); } catch(e){}
+
+function persist(){
+  try { localStorage.setItem("vino_v5_chats", JSON.stringify(APP.chats.slice(0, 25))); } catch(e){}
+  try { localStorage.setItem("vino_v5_gcid", APP.gClientId); } catch(e){}
+  try { localStorage.setItem("vino_v5_guser", JSON.stringify(APP.gUser)); } catch(e){}
+}
+
+/* ---------- 1. REAL GOOGLE OAUTH ---------- */
+function renderGoogleUI(){
+  if(APP.gUser && APP.gUser.email){
+    $("gStatus").textContent = "Google: מחובר ✓";
+    $("gStatus").className = "g-ok";
+    $("gUserDetails").textContent = `${APP.gUser.name || "משתמש"} (${APP.gUser.email})`;
+    $("gSignOutBtn").hidden = false;
+  } else {
+    $("gStatus").textContent = "Google: לא מחובר";
+    $("gStatus").className = "g-no";
+    $("gUserDetails").textContent = APP.gClientId ? "Client ID מוגדר — לחץ להתחברות" : "התחבר עם Google Client ID אמיתי";
+    $("gSignOutBtn").hidden = true;
+  }
+}
+
+function renderRealGoogleButton(){
+  const mount = $("gSignInBtnMount");
+  mount.innerHTML = "";
+  if(!APP.gClientId){
+    mount.innerHTML = `<div class="hint">הזן קודם Google Client ID ושמור.</div>`;
+    return;
+  }
+  if(!window.google || !google.accounts || !google.accounts.id){
+    mount.innerHTML = `<div class="hint">טוען שירות Google Identity Services... נסה שוב בעוד רגע.</div>`;
+    return;
+  }
+  google.accounts.id.initialize({
+    client_id: APP.gClientId,
+    callback: (credResp) => {
+      try {
+        const b64 = credResp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const claims = JSON.parse(atob(b64));
+        APP.gUser = {
+          name: claims.name || "Google Account",
+          email: claims.email || ""
+        };
+        persist();
+        renderGoogleUI();
+        $("googleDlg").close();
+      } catch(e){
+        alert("שגיאה בקריאת אישור ההתחברות מ-Google.");
+      }
+    }
+  });
+  google.accounts.id.renderButton(mount, {
+    theme: "filled_blue",
+    size: "large",
+    text: "signin_with",
+    width: 300
+  });
+}
+
+$("openGoogleDlgBtn").onclick = () => {
+  $("gClientIdInp").value = APP.gClientId;
+  renderRealGoogleButton();
+  $("googleDlg").showModal();
+};
+$("closeGoogleDlg").onclick = () => $("googleDlg").close();
+$("closeGoogleDlgBtn").onclick = () => $("googleDlg").close();
+$("saveGClientIdBtn").onclick = () => {
+  APP.gClientId = $("gClientIdInp").value.trim();
+  persist();
+  renderGoogleUI();
+  renderRealGoogleButton();
+};
+$("gSignOutBtn").onclick = () => {
+  APP.gUser = null;
+  if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  persist();
+  renderGoogleUI();
+};
+
+/* ---------- 2. CHAT ---------- */
+function currentChat(){ return APP.chats.find(c => c.id === APP.activeChatId) || null; }
+function drawHistory(){
+  const el = $("histList");
+  el.innerHTML = "";
+  APP.chats.forEach(c => {
+    const row = document.createElement("div");
+    row.className = "hist-item" + (c.id === APP.activeChatId ? " active" : "");
+    row.textContent = c.title;
+    row.onclick = () => { APP.activeChatId = c.id; persist(); drawHistory(); drawMsgs(); };
+    el.appendChild(row);
+  });
+}
+function drawMsgs(){
+  const box = $("msgs");
+  box.innerHTML = "";
+  const chat = currentChat();
+  const list = chat ? chat.messages : [{
+    who: "מערכת",
+    text: "ברוך הבא. אפשר להשתמש בלשוניות בצד: עריכת סרטון לפי פקודות וכתוביות, אנימציה מצוירת לפי התיאור שלך, ויצירת שירים עם מילים וסטייל."
+  }];
+  list.forEach(m => {
+    const d = document.createElement("div");
+    d.className = "msg " + (m.who === "אתה" ? "user" : "ai");
+    d.innerHTML = `<div class="msg-who">${m.who}</div><div class="msg-txt"></div>`;
+    d.querySelector(".msg-txt").textContent = m.text;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function replyChat(text){
+  try {
+    const ac = new AbortController();
+    const tm = setTimeout(() => ac.abort(), 5000);
+    const res = await fetch("https://text.pollinations.ai/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [
+          { role: "system", content: "אתה עוזר AI חכם בעברית. ענה ברור, טבעי ולעניין." },
+          { role: "user", content: text }
+        ],
+        model: "openai"
+      }),
+      signal: ac.signal
+    });
+    clearTimeout(tm);
+    if(res.ok){
+      const t = (await res.text() || "").trim();
+      if(t && t.length > 2) return t;
+    }
+  } catch(e){}
+  return `קיבלתי: "${text}". תוכל גם להפעיל את הפקודה ישירות בלשונית עריכת הסרטון, האנימציה המצוירת או מחולל השירים.`;
+}
+
+$("sendChatBtn").onclick = async () => {
+  const txt = $("chatInput").value.trim();
+  if(!txt) return;
+  let chat = currentChat();
+  if(!chat){
+    chat = { id: "ch_" + Date.now(), title: txt.slice(0, 32), messages: [] };
+    APP.chats.unshift(chat);
+    APP.activeChatId = chat.id;
+  }
+  chat.messages.push({ who: "אתה", text: txt });
+  $("chatInput").value = "";
+  persist(); drawHistory(); drawMsgs();
+  const ans = await replyChat(txt);
+  chat.messages.push({ who: "וינו", text: ans });
+  persist(); drawMsgs();
+};
+$("newChatBtn").onclick = () => { APP.activeChatId = null; persist(); drawHistory(); drawMsgs(); };
+
+/* ---------- 3. STUDIO TABS ---------- */
+function openTab(name){
+  $("panel-video").hidden = name !== "video";
+  $("panel-anim").hidden = name !== "anim";
+  $("panel-song").hidden = name !== "song";
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === name));
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => openTab(b.dataset.t));
+$("topTabVideo").onclick = () => openTab("video");
+$("topTabAnim").onclick = () => openTab("anim");
+$("topTabSong").onclick = () => openTab("song");
+$("qVideo").onclick = () => openTab("video");
+$("qAnim").onclick = () => openTab("anim");
+$("qSong").onclick = () => openTab("song");
+
+/* ---------- 4. VIDEO EDITOR WITH REAL COMMAND PARSER & CAPTIONS ---------- */
+function applyVideoStyle(){
+  const spd = Number($("vSpd").value);
+  const zoom = Number($("vZoom").value);
+  const brt = Number($("vBrt").value);
+  const ctr = Number($("vCtr").value);
+  $("lblVSpd").textContent = spd.toFixed(2) + "x";
+  $("lblVZoom").textContent = zoom.toFixed(2) + "x";
+  $("lblVBrt").textContent = brt + "%";
+  $("lblVCtr").textContent = ctr + "%";
+
+  const vid = $("vidPlayer");
+  vid.playbackRate = spd;
+  const gs = APP.vidBw ? " grayscale(100%)" : "";
+  vid.style.filter = `brightness(${brt}%) contrast(${ctr}%)${gs}`;
+  const sx = APP.vidFlip ? -zoom : zoom;
+  vid.style.transform = `scale(${sx}, ${zoom})`;
+
+  const capTxt = $("vidCaptionText").value.trim();
+  const pos = $("vidCaptionPos").value;
+  const badge = $("vidCaptionOverlay");
+  badge.className = "caption-preview-badge pos-" + pos;
+  if(capTxt){
+    badge.textContent = capTxt;
+    badge.hidden = false;
+  } else {
+    badge.hidden = true;
+  }
+}
+
+$("vidFile").onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const v = $("vidPlayer");
+  v.srcObject = null;
+  v.src = URL.createObjectURL(f);
+  v.load();
+  v.play().catch(()=>{});
+  $("vidStatus").textContent = "נטען: " + f.name;
+};
+
+$("vidSampleBtn").onclick = () => {
+  const c = $("vidRenderCanvas");
+  const ctx = c.getContext("2d");
+  let x = 80;
+  const step = () => {
+    x = (x + 4) % (c.width - 80);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(x, 140, 90, 80);
+  };
+  step();
+  const st = c.captureStream(25);
+  $("vidPlayer").src = "";
+  $("vidPlayer").srcObject = st;
+  $("vidPlayer").play().catch(()=>{});
+  $("vidStatus").textContent = "וידאו בדיקה פעיל";
+};
+
+$("runVidCmdBtn").onclick = () => {
+  const cmd = $("vidCommandInput").value.trim();
+  if(!cmd) return;
+  const actions = [];
+
+  // Caption extraction: שים כתוביות "טקסט" / כתובית ...
+  const capQuoted = cmd.match(/(?:כתוביות?|כתובית|טקסט|כיתוב)\s*[:\-]?\s*["']([^"']+)["']/i);
+  const capLoose = cmd.match(/(?:שים|הוסף|תוסיף)\s+(?:כתוביות?|כתובית|טקסט)\s+(.+?)(?:\s+(?:למעלה|למטה|במרכז|במהירות|בזום)|$)/i);
+  const foundCap = (capQuoted && capQuoted[1]) || (capLoose && capLoose[1]);
+  if(foundCap){
+    $("vidCaptionText").value = foundCap.replace(/^["']|["']$/g, "").trim();
+    actions.push(`כתובית: "${$("vidCaptionText").value}"`);
+  }
+
+  if(/למעלה/.test(cmd)) { $("vidCaptionPos").value = "top"; actions.push("מיקום למעלה"); }
+  else if(/במרכז|אמצע/.test(cmd)) { $("vidCaptionPos").value = "center"; actions.push("מיקום במרכז"); }
+  else if(/למטה/.test(cmd)) { $("vidCaptionPos").value = "bottom"; actions.push("מיקום למטה"); }
+
+  const spdM = cmd.match(/מהירות\s*([0-9.]+)/i) || cmd.match(/([0-9.]+)x/i);
+  if(spdM){
+    const val = Math.min(2, Math.max(0.5, Number(spdM[1]) || 1));
+    $("vSpd").value = String(val);
+    actions.push(`מהירות ${val}x`);
+  }
+
+  const zoomM = cmd.match(/זום\s*([0-9.]+)/i);
+  if(zoomM){
+    const val = Math.min(1.8, Math.max(1, Number(zoomM[1]) || 1));
+    $("vZoom").value = String(val);
+    actions.push(`זום ${val}x`);
+  }
+
+  const brtM = cmd.match(/בהירות\s*([0-9]+)/i);
+  if(brtM){
+    const val = Math.min(160, Math.max(50, Number(brtM[1]) || 100));
+    $("vBrt").value = String(val);
+    actions.push(`בהירות ${val}%`);
+  }
+
+  const ctrM = cmd.match(/קונטרסט\s*([0-9]+)/i);
+  if(ctrM){
+    const val = Math.min(180, Math.max(50, Number(ctrM[1]) || 100));
+    $("vCtr").value = String(val);
+    actions.push(`קונטרסט ${val}%`);
+  }
+
+  if(/שחור\s*לבן|שחור-לבן|גווני אפור/.test(cmd)){
+    APP.vidBw = true;
+    actions.push("שחור-לבן");
+  }
+  if(/הפוך|מראה/.test(cmd)){
+    APP.vidFlip = !APP.vidFlip;
+    actions.push("היפוך מראה");
+  }
+
+  applyVideoStyle();
+  $("vLog").textContent = actions.length ? ("בוצע: " + actions.join(" | ")) : "לא זוהתה פקודה מוגדרת; נסה לציין כתוביות, מהירות, זום, בהירות, קונטרסט או שחור-לבן.";
+};
+
+["vSpd","vZoom","vBrt","vCtr","vidCaptionText","vidCaptionPos"].forEach(id => {
+  $(id).addEventListener("input", applyVideoStyle);
+  $(id).addEventListener("change", applyVideoStyle);
+});
+$("vBwBtn").onclick = () => { APP.vidBw = !APP.vidBw; applyVideoStyle(); };
+$("vFlipBtn").onclick = () => { APP.vidFlip = !APP.vidFlip; applyVideoStyle(); };
+$("vResetBtn").onclick = () => {
+  APP.vidFlip = false; APP.vidBw = false;
+  $("vSpd").value = "1"; $("vZoom").value = "1"; $("vBrt").value = "100"; $("vCtr").value = "100";
+  $("vidCaptionText").value = "";
+  applyVideoStyle();
+};
+
+$("vExportBtn").onclick = () => {
+  const vid = $("vidPlayer");
+  if(!vid.src && !vid.srcObject){
+    $("vLog").textContent = "בחר קובץ סרטון או לחץ 'טען וידאו לבדיקה' לפני הייצוא.";
+    return;
+  }
+  if(typeof MediaRecorder === "undefined"){
+    $("vLog").textContent = "הדפדפן לא תומך ב-MediaRecorder.";
+    return;
+  }
+  const c = $("vidRenderCanvas");
+  const ctx = c.getContext("2d");
+  const stream = c.captureStream(25);
+  const chunks = [];
+  const rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => { if(e.data && e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vino-edited.webm";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $("vLog").textContent = "הסרטון הערוך ירד למחשב (vino-edited.webm).";
+  };
+  $("vLog").textContent = "מייצא סרטון ערוך (3 שניות)...";
+  rec.start();
+  const t0 = performance.now();
+  function drawFrame(now){
+    const zoom = Number($("vZoom").value);
+    const brt = Number($("vBrt").value);
+    const ctr = Number($("vCtr").value);
+    const gs = APP.vidBw ? " grayscale(100%)" : "";
+    ctx.save();
+    ctx.filter = `brightness(${brt}%) contrast(${ctr}%)${gs}`;
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.scale(APP.vidFlip ? -zoom : zoom, zoom);
+    try { ctx.drawImage(vid, -c.width / 2, -c.height / 2, c.width, c.height); } catch(err){}
+    ctx.restore();
+
+    const cap = $("vidCaptionText").value.trim();
+    if(cap){
+      ctx.font = "bold 24px Heebo, sans-serif";
+      ctx.textAlign = "center";
+      const pos = $("vidCaptionPos").value;
+      const y = pos === "top" ? 44 : (pos === "center" ? 188 : 328);
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillRect(32, y - 30, c.width - 64, 42);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(cap, c.width / 2, y);
+    }
+
+    if(now - t0 < 3000) requestAnimationFrame(drawFrame);
+    else rec.stop();
+  }
+  requestAnimationFrame(drawFrame);
+};
+
+/* ---------- 5. PROMPT-DRIVEN ILLUSTRATED SCENE ANIMATION ---------- */
+function parseAnimationPrompt(raw){
+  const p = raw.trim();
+  const s = APP.animScene;
+  if(/לילה|כוכב|ירח/.test(p)) s.mood = "night";
+  else if(/שקיעה|ערב|כתום/.test(p)) s.mood = "sunset";
+  else s.mood = "day";
+
+  const numM = p.match(/([1-9]|10)\s*(אנשים|דמויות|הולכים|ילדים)/);
+  s.walkers = numM ? Number(numM[1]) : (/אנשים|הולכים|דמויות|הולך/.test(p) ? 4 : 2);
+
+  if(/מהר|רץ|רצים/.test(p)) s.speed = 1.8;
+  else if(/לאט|איטי/.test(p)) s.speed = 0.55;
+  else s.speed = 1.0;
+
+  s.hasCars = /רכב|מכונית|מכוניות|אוטו|אוטובוס|תנועה/.test(p) || /רחוב/.test(p);
+  s.hasTrees = /עץ|עצים|פארק|ירוק|טבע/.test(p) || /רחוב/.test(p);
+  s.hasBirds = /ציפור|ציפורים|שמיים|עף/.test(p);
+  s.hasRain = /גשם|חורף/.test(p);
+  s.hasSnow = /שלג/.test(p);
+
+  const bq = p.match(/(?:בועה|אומר|אומרים|כותב|שלט)\s*[:\-]?\s*["']([^"']+)["']/);
+  s.bubbleText = bq ? bq[1].trim() : "";
+  s.titleBanner = p.slice(0, 46);
+
+  $("animParsedSummary").textContent =
+    `נוצר מהתיאור: אווירה=${s.mood === "night" ? "לילה" : (s.mood === "sunset" ? "שקיעה" : "יום")} | הולכים=${s.walkers} | מכוניות=${s.hasCars ? "כן" : "לא"} | עצים=${s.hasTrees ? "כן" : "לא"} | גשם=${s.hasRain ? "כן" : "לא"} | שלג=${s.hasSnow ? "כן" : "לא"}`;
+}
+
+let animClock = 0;
+const outfits = ["#e07a5f","#38bdf8","#22c55e","#eab308","#a855f7","#f43f5e","#14b8a6"];
+
+function drawIllustratedPerson(ctx, x, baseY, phase, shirtCol, dir, sayText){
+  const stride = Math.sin(phase) * 11;
+  const bounce = Math.abs(Math.cos(phase)) * 3.5;
+  ctx.save();
+  ctx.translate(x, baseY - bounce);
+  ctx.scale(dir, 1);
+
+  // Far leg & shoe
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(-stride, 0); ctx.stroke();
+
+  // Near leg & shoe
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(0, -25); ctx.lineTo(stride, 0); ctx.stroke();
+
+  // Illustrated jacket/shirt
+  ctx.fillStyle = shirtCol;
+  ctx.beginPath();
+  ctx.roundRect(-9, -49, 18, 25, 6);
+  ctx.fill();
+
+  // Arm
+  ctx.strokeStyle = "#fed7aa";
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(0, -44); ctx.lineTo(-stride * 0.85, -27); ctx.stroke();
+
+  // Head + hair + eye
+  ctx.fillStyle = "#fed7aa";
+  ctx.beginPath(); ctx.arc(0, -58, 9.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath(); ctx.arc(-1, -61, 9.5, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.arc(4, -58, 1.8, 0, Math.PI * 2); ctx.fill();
+
+  if(sayText){
+    ctx.scale(dir, 1);
+    ctx.font = "bold 13px Heebo, sans-serif";
+    const w = Math.max(70, ctx.measureText(sayText).width + 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.roundRect(-w/2, -96, w, 24, 8); ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.textAlign = "center";
+    ctx.fillText(sayText, 0, -79);
+  }
+
+  ctx.restore();
+}
+
+function drawIllustratedCar(ctx, x, y, color){
+  ctx.save();
+  ctx.translate(x, y);
+  // Car body
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(0, 10, 74, 22, 6); ctx.fill();
+  // Cabin
+  ctx.fillStyle = "#bae6fd";
+  ctx.beginPath(); ctx.roundRect(14, 0, 42, 14, 5); ctx.fill();
+  // Wheels
+  ctx.fillStyle = "#090d16";
+  ctx.beginPath(); ctx.arc(17, 32, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(57, 32, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawIllustratedTree(ctx, x, groundY){
+  ctx.fillStyle = "#78350f";
+  ctx.fillRect(x - 5, groundY - 38, 10, 38);
+  ctx.fillStyle = "#16a34a";
+  ctx.beginPath(); ctx.arc(x, groundY - 50, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#22c55e";
+  ctx.beginPath(); ctx.arc(x - 12, groundY - 42, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 12, groundY - 42, 15, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawAnimFrame(){
+  const c = $("animStageCanvas");
+  const ctx = c.getContext("2d");
+  const s = APP.animScene;
+  if(!APP.animPaused) animClock += 0.04 * s.speed;
+
+  // Sky
+  const sky = ctx.createLinearGradient(0, 0, 0, 250);
+  if(s.mood === "night"){
+    sky.addColorStop(0, "#050814");
+    sky.addColorStop(1, "#1e1b4b");
+  } else if(s.mood === "sunset"){
+    sky.addColorStop(0, "#312e81");
+    sky.addColorStop(1, "#fb923c");
+  } else {
+    sky.addColorStop(0, "#0ea5e9");
+    sky.addColorStop(1, "#e0f2fe");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, c.width, 250);
+
+  // Sun or Moon
+  ctx.fillStyle = s.mood === "night" ? "#f8fafc" : "#fde047";
+  ctx.beginPath(); ctx.arc(540, 58, 22, 0, Math.PI * 2); ctx.fill();
+
+  // Buildings
+  const buildings = [
+    { x: 15, w: 90, h: 125, col: "#334155" },
+    { x: 118, w: 105, h: 150, col: "#475569" },
+    { x: 238, w: 92, h: 115, col: "#1e293b" },
+    { x: 345, w: 110, h: 140, col: "#334155" }
+  ];
+  buildings.forEach(b => {
+    ctx.fillStyle = b.col;
+    ctx.fillRect(b.x, 250 - b.h, b.w, b.h);
+    ctx.fillStyle = s.mood === "night" ? "#fef08a" : "#f1f5f9";
+    for(let yy = 262 - b.h; yy < 230; yy += 24){
+      for(let xx = b.x + 12; xx < b.x + b.w - 18; xx += 24){
+        ctx.fillRect(xx, yy, 11, 11);
+      }
+    }
+  });
+
+  if(s.hasTrees){
+    drawIllustratedTree(ctx, 485, 250);
+    drawIllustratedTree(ctx, 595, 250);
+  }
+
+  if(s.hasBirds){
+    ctx.strokeStyle = s.mood === "night" ? "#e2e8f0" : "#0f172a";
+    ctx.lineWidth = 2;
+    for(let i = 0; i < 3; i++){
+      const bx = ((120 + i * 75 + animClock * 35) % (c.width + 40)) - 20;
+      const by = 52 + Math.sin(animClock * 2 + i) * 8;
+      const flap = Math.sin(animClock * 7 + i) * 5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 8, by - flap); ctx.quadraticCurveTo(bx - 4, by - 5, bx, by);
+      ctx.quadraticCurveTo(bx + 4, by - 5, bx + 8, by - flap);
+      ctx.stroke();
+    }
+  }
+
+  // Sidewalk & road
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(0, 250, c.width, 24);
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(0, 274, c.width, 86);
+
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([20, 16]);
+  ctx.beginPath(); ctx.moveTo(0, 318); ctx.lineTo(c.width, 318); ctx.stroke();
+  ctx.setLineDash([]);
+
+  if(s.hasCars){
+    const carX = ((animClock * 95) % (c.width + 100)) - 80;
+    drawIllustratedCar(ctx, carX, 282, "#ef4444");
+  }
+
+  // Walking characters
+  for(let i = 0; i < s.walkers; i++){
+    const dir = i % 2 === 0 ? 1 : -1;
+    const raw = ((i * 155 + animClock * (42 + (i % 3) * 12) * dir) % (c.width + 80));
+    const px = raw < -40 ? raw + c.width + 80 : raw;
+    const py = i % 2 === 0 ? 272 : 296;
+    const bubble = (i === 0 && s.bubbleText) ? s.bubbleText : "";
+    drawIllustratedPerson(ctx, px, py, animClock * 4.5 + i * 1.3, outfits[i % outfits.length], dir, bubble);
+  }
+
+  if(s.hasRain){
+    ctx.strokeStyle = "rgba(186,230,253,0.65)";
+    ctx.lineWidth = 1.5;
+    for(let r = 0; r < 45; r++){
+      const rx = (r * 37 + animClock * 90) % c.width;
+      const ry = (r * 29 + animClock * 240) % 275;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 12); ctx.stroke();
+    }
+  }
+
+  if(s.hasSnow){
+    ctx.fillStyle = "#ffffff";
+    for(let sn = 0; sn < 35; sn++){
+      const sx = (sn * 43 + Math.sin(animClock + sn) * 18) % c.width;
+      const sy = (sn * 31 + animClock * 65) % 275;
+      ctx.beginPath(); ctx.arc(sx, sy, 3, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  if(s.titleBanner){
+    ctx.font = "bold 18px Heebo, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(0,0,0,0.62)";
+    ctx.fillRect(80, 12, c.width - 160, 30);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(s.titleBanner, c.width / 2, 33);
+  }
+
+  requestAnimationFrame(drawAnimFrame);
+}
+
+$("buildAnimFromPromptBtn").onclick = () => {
+  parseAnimationPrompt($("animPrompt").value);
+  $("animStatus").textContent = "האנימציה עודכנה לפי התיאור";
+};
+$("animPlayToggleBtn").onclick = () => { APP.animPaused = !APP.animPaused; };
+$("exportAnimBtn").onclick = () => {
+  if(typeof MediaRecorder === "undefined"){
+    $("animExportMsg").textContent = "הדפדפן לא תומך בייצוא וידאו.";
+    return;
+  }
+  const c = $("animStageCanvas");
+  const stream = c.captureStream(25);
+  const chunks = [];
+  const rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => { if(e.data && e.data.size > 0) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vino-illustrated-animation.webm";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    $("animExportMsg").textContent = "סרטון האנימציה ירד למחשב (vino-illustrated-animation.webm).";
+  };
+  APP.animPaused = false;
+  $("animExportMsg").textContent = "מקליט סרטון אנימציה (3 שניות)...";
+  rec.start();
+  setTimeout(() => { if(rec.state !== "inactive") rec.stop(); }, 3000);
+};
+
+/* ---------- 6. SONG & LYRICS CREATOR ---------- */
+$("makeSongBtn").onclick = () => {
+  const inputTxt = $("songPrompt").value.trim() || "דרך חדשה וצעדים קדימה";
+  const style = $("songStyle").value;
+  const tempo = $("songTempoMood").value;
+
+  const song =
+`כותרת: ${inputTxt.slice(0, 42)}
+סטייל: ${style}
+קצב ואווירה: ${tempo}
+
+[בית 1]
+צועדים יחד ברחוב כשהאור מתחיל לעלות
+כל רגע חדש מביא איתו עוד תקווה
+אין פחד בדרך, הלב כבר מרגיש את הקצב
+${inputTxt.slice(0, 45)} — זו ההתחלה שלנו
+
+[פזמון]
+תרים את הווליום, תן לקצב לדבר
+הלילה נפתח ואנחנו כבר מעבר להר
+כל מילה מדויקת, כל צעד הוא סיפור חי
+השיר הזה שלנו עד הסוף, בלי דיי
+
+[בית 2]
+גם כשיש רוח נגדית או דרך ארוכה
+אנחנו שומרים על אש חיה וחזקה
+כל חלום שכתבנו הופך למציאות ברורה
+עוברים את הכל באנרגיה אדירה
+
+[פזמון]
+תרים את הווליום, תן לקצב לדבר
+הלילה נפתח ואנחנו כבר מעבר להר
+כל מילה מדויקת, כל צעד הוא סיפור חי
+השיר הזה שלנו עד הסוף, בלי דיי`;
+
+  APP.lastSong = song;
+  $("songBox").textContent = song;
+  $("songStatus").textContent = "השיר נוצר";
+};
+
+let sketchInterval = null, sketchCtx = null;
+$("startSketchBtn").onclick = () => {
+  if(sketchInterval) clearInterval(sketchInterval);
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC){ $("songStatus").textContent = "הדפדפן לא תומך ב-AudioContext"; return; }
+  if(!sketchCtx) sketchCtx = new AC();
+  const seq = [293.66, 369.99, 440.00, 587.33, 440.00, 392.00];
+  let step = 0;
+  $("songStatus").textContent = "מנגן סקיצה...";
+  sketchInterval = setInterval(() => {
+    const osc = sketchCtx.createOscillator();
+    const g = sketchCtx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.value = seq[step % seq.length];
+    g.gain.setValueAtTime(0.05, sketchCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, sketchCtx.currentTime + 0.25);
+    osc.connect(g);
+    g.connect(sketchCtx.destination);
+    osc.start();
+    osc.stop(sketchCtx.currentTime + 0.26);
+    step++;
+  }, 300);
+};
+$("stopSketchBtn").onclick = () => {
+  if(sketchInterval) { clearInterval(sketchInterval); sketchInterval = null; }
+  $("songStatus").textContent = "הסקיצה נעצרה";
+};
+$("downloadSongBtn").onclick = () => {
+  const txt = APP.lastSong || $("songBox").textContent;
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "vino-song.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+};
+
+/* Init */
+renderGoogleUI();
+drawHistory();
+drawMsgs();
+applyVideoStyle();
+parseAnimationPrompt($("animPrompt").value);
+drawAnimFrame();
+})();
+</script>
+</body>
+</html>
